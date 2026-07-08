@@ -121,6 +121,23 @@ def apply_makam_donanim(root, makam):
     return changed
 
 
+def remove_chords(root):
+    """Makam müziği tek sesli olduğu için (monophonic), OMR tarafından yanlışlıkla 
+    üretilmiş akor notalarını (<chord/> içeren <note> elemanları) tamamen siler.
+    Özellikle es (rest) sonrasında gelen akorlar nota görüntüleyiciyi (Verovio) çökertir.
+    Kaldırılan hatalı nota sayısını döndürür."""
+    removed = 0
+    for measure in root.iter("measure"):
+        notes_to_remove = []
+        for note in measure.findall("note"):
+            if note.find("chord") is not None:
+                notes_to_remove.append(note)
+        for note in notes_to_remove:
+            measure.remove(note)
+            removed += 1
+    return removed
+
+
 def process_file(path, makam=None, beats=None, beat_type=None, out_path=None,
                  image=None):
     tree = ET.parse(path)
@@ -147,6 +164,7 @@ def process_file(path, makam=None, beats=None, beat_type=None, out_path=None,
     } if makam else False
 
     report = {
+        "chords_removed": remove_chords(root),
         "time_removed": lock_time_signature(root, beats, beat_type),
         "key_removed": lock_key_signature(root),
         "notes_microtoned": apply_makam_donanim(root, makam) if makam_applicable else 0,
@@ -176,6 +194,7 @@ def main():
                        image=args.image)
     print(f"Kaldırılan sahte zaman işareti : {rep['time_removed']}")
     print(f"Kaldırılan sahte donanım       : {rep['key_removed']}")
+    print(f"Kaldırılan hatalı akor (chord) : {rep.get('chords_removed', 0)}")
     print(f"Mikroton uygulanan nota        : {rep['notes_microtoned']}")
     print(f"Makam (uygulanan)              : {rep['makam']} ({rep['makam_applied']})")
     if rep["meta"]:

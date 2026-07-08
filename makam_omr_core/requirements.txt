@@ -2,3 +2,6 @@
 # OMR motoru (homr) kendi izole ortamındadır: external/homr/.venv
 opencv-python   # görsel okuma (metadata_ocr)
 rapidocr        # başlık bandı OCR (metadata_ocr)
+fastapi
+uvicorn
+python-multipart
