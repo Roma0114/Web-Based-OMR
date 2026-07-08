@@ -13,6 +13,17 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-RUN if [ -d "external/homr" ]; then pip install --no-cache-dir ./external/homr; fi
+# homr OMR motoru repoda yok (gitignore). Yerelde varsa onu, yoksa GitHub'dan
+# klonlayıp kur. Böylece api.py'nin `python -m homr.main` çağrısı çalışır.
+RUN if [ -d "external/homr" ]; then \
+        pip install --no-cache-dir ./external/homr; \
+    else \
+        git clone --depth 1 https://github.com/liebharc/homr.git /tmp/homr && \
+        pip install --no-cache-dir /tmp/homr && \
+        rm -rf /tmp/homr; \
+    fi
+
+# Not: homr, ONNX model dosyalarını (~700MB+) ilk istekte indirir. Kalıcı
+# olması için /root/.cache veya paket checkpoints dizinini volume'a bağlayın.
 
 CMD ["uvicorn", "api:app", "--host", "0.0.0.0", "--port", "8000"]

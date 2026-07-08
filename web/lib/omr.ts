@@ -1,5 +1,9 @@
 import axios from "axios";
 
+// OMR (FastAPI) servisinin adresi. Dokploy/compose ağına göre ortam
+// değişkeniyle ayarlanabilir; varsayılan compose servis adı.
+const OMR_API_URL = process.env.OMR_API_URL || "http://omr-core:8000";
+
 export type Engine = "homr";
 
 export interface OmrOptions {
@@ -47,7 +51,7 @@ export async function digitize(
     if (opts.beatType) formData.append("beatType", String(opts.beatType));
 
     // Axios kullanarak süreyi uzatıyoruz (Undici 5 dakika sınırı var)
-    const res = await axios.post("http://omr-core:8000/digitize", formData, {
+    const res = await axios.post(`${OMR_API_URL}/digitize`, formData, {
       timeout: 0, // Sınırsız bekleme
     });
 

@@ -8,6 +8,11 @@ services:
     container_name: makam_web
     ports:
       - "3000:3000"
+    environment:
+      # OMR servisine ulaşılacak iç adres. Dokploy'da ağ farklıysa buradan değiştir.
+      - OMR_API_URL=http://omr-core:8000
+    depends_on:
+      - omr-core
     restart: unless-stopped
 
   omr-core:
