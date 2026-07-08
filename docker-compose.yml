@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: makam_web
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+  omr-core:
+    build:
+      context: ./makam_omr_core
+      dockerfile: Dockerfile
+    container_name: makam_omr_core
+    volumes:
+      - ./makam_omr_core/data:/app/data
+    restart: unless-stopped
