@@ -1,5 +1,7 @@
-# --- Bağımlılıklar / izole ortamlar (repoya girmez, ayrıca kurulur) ---
-external/                 # vendored homr klonu + .venv (GB'larca; ayrı kurulur)
+# --- Bağımlılıklar / izole ortamlar ---
+# homr KAYNAĞI repoda (vendored); ama izole ortamı ve modelleri değil:
+makam_omr_core/external/homr/.venv/
+makam_omr_core/external/homr/**/__pycache__/
 **/node_modules/
 **/.venv/
 .venv/
@@ -31,6 +33,3 @@ audiveris_out/
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# nested homr klonu (gitlink olarak eklenmesin)
-makam_omr_core/external/

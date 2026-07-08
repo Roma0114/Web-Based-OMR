@@ -13,10 +13,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-# homr OMR motoru repoda yok (gitignore). Yerelde varsa onu, yoksa GitHub'dan
-# klonlayıp kur. Böylece api.py'nin `python -m homr.main` çağrısı çalışır.
+# homr OMR motoru artık repoda (external/homr kaynağı vendored). Yerelden kurulur.
+# .git olmadığından poetry-dynamic-versioning'i BYPASS ile atlıyoruz (git aramaz).
+# Yerelde yoksa (yedek) GitHub'dan klonlanır.
 RUN if [ -d "external/homr" ]; then \
-        pip install --no-cache-dir ./external/homr; \
+        POETRY_DYNAMIC_VERSIONING_BYPASS=0.0.0 pip install --no-cache-dir ./external/homr; \
     else \
         git clone --depth 1 https://github.com/liebharc/homr.git /tmp/homr && \
         pip install --no-cache-dir /tmp/homr && \
