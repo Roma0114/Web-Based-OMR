@@ -1,3 +1,5 @@
+import axios from "axios";
+
 export type Engine = "homr";
 
 export interface OmrOptions {
@@ -44,23 +46,20 @@ export async function digitize(
     if (opts.beats) formData.append("beats", String(opts.beats));
     if (opts.beatType) formData.append("beatType", String(opts.beatType));
 
-    // Docker compose üzerinde servis adı "omr-core", port 8000
-    const res = await fetch("http://omr-core:8000/digitize", {
-      method: "POST",
-      body: formData,
-      // Bazı Next.js versiyonları node-fetch kullanırken timeout'u artırmak için cache disable edilir
-      cache: "no-store",
+    // Axios kullanarak süreyi uzatıyoruz (Undici 5 dakika sınırı var)
+    const res = await axios.post("http://omr-core:8000/digitize", formData, {
+      timeout: 0, // Sınırsız bekleme
     });
 
-    const data = await res.json();
-    return data as OmrResult;
-  } catch (e) {
+    return res.data as OmrResult;
+  } catch (e: any) {
+    const errString = e.response?.data?.error || e.message || String(e);
     return {
       ok: false,
       engine: engine,
       measures: 0,
       notes: 0,
-      error: `API Bağlantı Hatası: ${e instanceof Error ? e.message : String(e)}`,
+      error: `API Bağlantı Hatası: ${errString}`,
     };
   }
 }
