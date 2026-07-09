@@ -17,6 +17,9 @@ web/.next/
 web/next-env.d.ts
 *.tsbuildinfo
 
+# --- Yüklenen görseller / geçici upload ---
+makam_omr_core/data/uploads/
+
 # --- OMR çıktıları / modeller / önbellek (yeniden üretilir) ---
 output/
 output_homr/
